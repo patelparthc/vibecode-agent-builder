@@ -1,0 +1,81 @@
+# Node modules
+node_modules/
+
+# Build output
+/dist/
+
+# Production
+/build/
+
+# Logs
+*.log
+
+# Dependency directories
+bun.lock
+
+# OS files
+.DS_Store
+
+# IDE files
+.vscode/
+.idea/
+
+# Misc
+.env
+.env.local
+.env.*.local
+
+# Test coverage
+coverage/
+
+# Optional npm cache directory
+.npm
+
+# Parcel-bundler cache
+.cache
+
+# Yarn
+.yarn/
+.yarnrc.yml
+
+# TypeScript
+*.tsbuildinfo
+
+# Mac system files
+Thumbs.db
+
+# SASS
+.sass-cache/
+
+# Others
+*.tgz
+
+# JetBrains IDEs
+*.iml
+*.ipr
+*.iws
+
+# VS Code
+.history/
+
+# npm debug log
+npm-debug.log*
+
+# Compiled source
+*.out
+
+# Next.js build output
+.next/
+
+# Storybook build output
+out/
+
+# Static files
+public/static/
+
+# React Native
+.expo/
+web-build/
+
+# Vite cache
+.vite/
