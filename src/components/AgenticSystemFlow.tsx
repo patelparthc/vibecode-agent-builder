@@ -79,7 +79,7 @@ const AgenticSystemFlowContent: React.FC = () => {
     const reactFlowNodes = storeNodes.map((node, index) => {
       // Check if this is a new node (not in current ReactFlow nodes)
       const existingNode = nodes.find(n => n.id === node.id);
-      
+
       return {
         id: node.id,
         type: node.type,
@@ -89,11 +89,11 @@ const AgenticSystemFlowContent: React.FC = () => {
         selectable: true,
       };
     });
-    
+
     // Only update if node count changed or if we have new nodes
-    const hasChanges = nodes.length !== storeNodes.length || 
-                      storeNodes.some(storeNode => !nodes.find(n => n.id === storeNode.id));
-    
+    const hasChanges = nodes.length !== storeNodes.length ||
+      storeNodes.some(storeNode => !nodes.find(n => n.id === storeNode.id));
+
     if (hasChanges) {
       console.log('📊 Syncing store nodes to ReactFlow:', reactFlowNodes.length);
       setNodes(reactFlowNodes as Node[]);
@@ -104,7 +104,7 @@ const AgenticSystemFlowContent: React.FC = () => {
     setEdges(storeEdges.map(edge => {
       // Check if this edge should be animated based on selection
       const shouldAnimate = selectedNodeId ? (
-        edge.source === selectedNodeId || 
+        edge.source === selectedNodeId ||
         edge.target === selectedNodeId ||
         // Also animate child connections if source is selected
         storeEdges.some(e => e.source === selectedNodeId && e.target === edge.source)
@@ -133,7 +133,7 @@ const AgenticSystemFlowContent: React.FC = () => {
   // Handle ReactFlow changes and sync back to store
   const handleNodesChange = React.useCallback((changes: any[]) => {
     onNodesChange(changes);
-    
+
     // Sync changes back to store
     changes.forEach((change: any) => {
       if (change.type === 'remove') {
@@ -154,7 +154,7 @@ const AgenticSystemFlowContent: React.FC = () => {
 
   const handleEdgesChange = React.useCallback((changes: any[]) => {
     onEdgesChange(changes);
-    
+
     // Sync edge removals back to store
     changes.forEach((change: any) => {
       if (change.type === 'remove') {
@@ -168,36 +168,36 @@ const AgenticSystemFlowContent: React.FC = () => {
   const validateConnection = (connection: Connection, nodes: FlowNode[], edges: FlowEdge[]) => {
     const sourceNode = nodes.find(n => n.id === connection.source);
     const targetNode = nodes.find(n => n.id === connection.target);
-    
+
     if (!sourceNode || !targetNode) return false;
-    
+
     // Prevent self-connections
     if (connection.source === connection.target) return false;
-    
+
     // Special validation for LLM agents with specific handles
     if (targetNode.type === 'agent' && (targetNode.data as any).type === 'llm') {
       const targetHandle = connection.targetHandle;
-      
+
       // Model input handle - only one model allowed
       if (targetHandle === 'model-input') {
         if (sourceNode.type !== 'model') {
           console.log('❌ Only models can connect to model input');
           return false;
         }
-        
+
         // Check if there's already a model connected to this agent
-        const existingModelConnection = edges.find(edge => 
-          edge.target === connection.target && 
+        const existingModelConnection = edges.find(edge =>
+          edge.target === connection.target &&
           edge.targetHandle === 'model-input'
         );
-        
+
         if (existingModelConnection) {
           console.log('❌ LLM agent already has a model connected (max 1)');
           return false;
         }
         return true;
       }
-      
+
       // Tools input handle - multiple tools allowed
       if (targetHandle === 'tools-input') {
         if (sourceNode.type !== 'tool') {
@@ -206,7 +206,7 @@ const AgenticSystemFlowContent: React.FC = () => {
         }
         return true;
       }
-      
+
       // Agents input handle - other agents
       if (targetHandle === 'agents-input') {
         if (sourceNode.type !== 'agent') {
@@ -215,30 +215,30 @@ const AgenticSystemFlowContent: React.FC = () => {
         }
         return true;
       }
-      
+
       // Default handle validation for non-LLM connections
       if (!targetHandle) {
         return true;
       }
     }
-    
+
     // Legacy validation rules for non-LLM nodes
     if (sourceNode.type === 'model' && targetNode.type === 'model') {
       return false; // Models shouldn't connect to other models directly
     }
-    
+
     if (sourceNode.type === 'tool' && targetNode.type === 'agent') {
       return true; // Tools can feed into agents
     }
-    
+
     if (sourceNode.type === 'agent' && targetNode.type === 'tool') {
       return true; // Agents can use tools
     }
-    
+
     if (sourceNode.type === 'model' && targetNode.type === 'agent') {
       return true; // Models can power agents
     }
-    
+
     return true; // Allow other connections by default
   };
 
@@ -278,7 +278,7 @@ const AgenticSystemFlowContent: React.FC = () => {
         type: 'floating',
         style: edgeStyle,
       };
-      
+
       addStoreEdge(newEdge);
       setEdges((eds) => addEdge({ ...params, ...newEdge }, eds));
     },
@@ -293,7 +293,7 @@ const AgenticSystemFlowContent: React.FC = () => {
   );
 
   const [dragOverPosition, setDragOverPosition] = React.useState<{ x: number; y: number } | null>(null);
-  
+
   // Drag-to-create state
   const [dragToCreateState, setDragToCreateState] = React.useState<{
     isDragging: boolean;
@@ -332,7 +332,7 @@ const AgenticSystemFlowContent: React.FC = () => {
 
   const finishDragToCreate = useCallback((flowPosition: { x: number; y: number }, screenPosition: { x: number; y: number }) => {
     if (!dragToCreateState.sourceNodeId) return;
-    
+
     // Show agent selection popup at the mouse screen position
     setDragToCreateState(prev => ({
       ...prev,
@@ -394,13 +394,13 @@ const AgenticSystemFlowContent: React.FC = () => {
     event.preventDefault();
     event.stopPropagation();
     event.dataTransfer.dropEffect = 'move';
-    
-    console.log('🖱️ DRAG OVER CANVAS', { 
-      x: event.clientX, 
+
+    console.log('🖱️ DRAG OVER CANVAS', {
+      x: event.clientX,
       y: event.clientY,
       draggedItem: draggedItem?.data?.name
     });
-    
+
     // Show visual feedback during drag
     try {
       const position = screenToFlowPosition({
@@ -416,12 +416,12 @@ const AgenticSystemFlowContent: React.FC = () => {
 
   const onDrop = useCallback(
     (event: React.DragEvent) => {
-      console.log('🎯 DROP EVENT RECEIVED!', { 
-        clientX: event.clientX, 
+      console.log('🎯 DROP EVENT RECEIVED!', {
+        clientX: event.clientX,
         clientY: event.clientY,
         target: event.target
       });
-      
+
       event.preventDefault();
       event.stopPropagation();
       setDragOverPosition(null);
@@ -459,22 +459,22 @@ const AgenticSystemFlowContent: React.FC = () => {
       }
 
       const nodeId = `${dragData.type}-${Date.now()}`;
-      
+
       // Create proper data structure based on node type
       let nodeData;
       let nodeType = dragData.type;
-      
+
       if (dragData.type === 'agent') {
         // Determine if this is LLM agent or workflow agent based on the component
         const isWorkflowAgent = ['sequential-agent', 'parallel-agent', 'loop-agent'].includes(dragData.data.id || '');
-        
+
         if (isWorkflowAgent) {
           nodeType = 'workflowAgent';
           nodeData = {
             id: nodeId,
             type: dragData.data.id?.includes('sequential') ? 'sequential' :
-                  dragData.data.id?.includes('parallel') ? 'parallel' :
-                  dragData.data.id?.includes('loop') ? 'loop' : 'sequential',
+              dragData.data.id?.includes('parallel') ? 'parallel' :
+                dragData.data.id?.includes('loop') ? 'loop' : 'sequential',
             name: dragData.data.name,
             description: dragData.data.description,
             config: dragData.data.config || {},
@@ -525,12 +525,12 @@ const AgenticSystemFlowContent: React.FC = () => {
       };
 
       console.log('✨ Creating new node:', newNode);
-      
+
       try {
         // Add to store first
         addNode(newNode);
         console.log('✅ Node added to store successfully');
-        
+
         // Clear dragged item
         setDraggedItem(null);
         console.log('✅ Dragged item cleared');
@@ -559,12 +559,12 @@ const AgenticSystemFlowContent: React.FC = () => {
 
     const typeNames = agentNames[agentType as keyof typeof agentNames] || ['Agent'];
     const existingNames = nodes.map(n => n.data.name);
-    
+
     for (const baseName of typeNames) {
       if (!existingNames.includes(baseName)) {
         return baseName;
       }
-      
+
       // Try with numbers
       for (let i = 2; i <= 10; i++) {
         const numberedName = `${baseName}${i}`;
@@ -573,7 +573,7 @@ const AgenticSystemFlowContent: React.FC = () => {
         }
       }
     }
-    
+
     // Fallback with timestamp
     return `${typeNames[0]}${Date.now().toString().slice(-4)}`;
   }, []);
@@ -581,10 +581,10 @@ const AgenticSystemFlowContent: React.FC = () => {
   const handleAddAgentFromEmpty = useCallback((agentType: string) => {
     const nodeId = `${agentType}-${Date.now()}`;
     const uniqueName = generateUniqueAgentName(agentType, storeNodes);
-    
+
     let nodeData;
     let reactFlowNodeType;
-    
+
     if (agentType === 'llm') {
       reactFlowNodeType = 'agent';
       nodeData = {
@@ -606,8 +606,8 @@ const AgenticSystemFlowContent: React.FC = () => {
         name: uniqueName,
         description: `${agentType.charAt(0).toUpperCase() + agentType.slice(1)} execution workflow`,
         config: agentType === 'parallel' ? { maxConcurrent: 3 } :
-               agentType === 'loop' ? { maxIterations: 10, condition: '' } :
-               agentType === 'sequential' ? { continueOnError: false } : {},
+          agentType === 'loop' ? { maxIterations: 10, condition: '' } :
+            agentType === 'sequential' ? { continueOnError: false } : {},
       };
     }
 
@@ -623,12 +623,12 @@ const AgenticSystemFlowContent: React.FC = () => {
 
   const handleDragToCreateAgent = useCallback((agentType: string) => {
     if (!dragToCreateState.sourceNodeId || !dragToCreateState.currentPosition) return;
-    
+
     const nodeId = `${agentType}-${Date.now()}`;
     const uniqueName = generateUniqueAgentName(agentType, storeNodes);
     let nodeData;
     let reactFlowNodeType;
-    
+
     if (agentType === 'llm') {
       reactFlowNodeType = 'agent';
       nodeData = {
@@ -650,8 +650,8 @@ const AgenticSystemFlowContent: React.FC = () => {
         name: uniqueName,
         description: `${agentType.charAt(0).toUpperCase() + agentType.slice(1)} execution workflow`,
         config: agentType === 'parallel' ? { maxConcurrent: 3 } :
-               agentType === 'loop' ? { maxIterations: 10, condition: '' } :
-               agentType === 'sequential' ? { continueOnError: false } : {},
+          agentType === 'loop' ? { maxIterations: 10, condition: '' } :
+            agentType === 'sequential' ? { continueOnError: false } : {},
       };
     }
 
@@ -676,7 +676,7 @@ const AgenticSystemFlowContent: React.FC = () => {
     // Add both node and edge
     addNode(newNode);
     addStoreEdge(newEdge);
-    
+
     // Clear drag-to-create state
     cancelDragToCreate();
   }, [dragToCreateState, addNode, addStoreEdge, cancelDragToCreate]);
@@ -708,173 +708,173 @@ const AgenticSystemFlowContent: React.FC = () => {
       <div className="agentic-flow-container" style={{ height: '100vh', width: '100%' }}>
         <div className="flow-main" style={{ height: '100%', width: '100%' }}>
           <FlowToolbar />
-          
-          <div 
+
+          <div
             style={{ width: '100%', height: '100%' }}
             onDrop={onDrop}
             onDragOver={onDragOver}
             onDragLeave={onDragLeave}
           >
-          <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            nodeTypes={nodeTypes}
-            onNodesChange={handleNodesChange}
-            onEdgesChange={handleEdgesChange}
-            onConnect={onConnect}
-            onConnectStart={onConnectStart}
-            onConnectEnd={onConnectEnd}
-            onNodeClick={onNodeClick}
-            fitView
-            attributionPosition="bottom-left"
-            deleteKeyCode={['Backspace', 'Delete']}
-          >
-          <Background variant={BackgroundVariant.Dots} />
-          <Controls />
-          <MiniMap nodeColor={minimapNodeColor} />
-          
-          {/* Visual feedback for drag over */}
-          {dragOverPosition && draggedItem && (
-            <div
-              style={{
-                position: 'absolute',
-                left: dragOverPosition.x - 60,
-                top: dragOverPosition.y - 30,
-                width: 120,
-                height: 60,
-                border: '3px dashed #3b82f6',
-                borderRadius: '12px',
-                backgroundColor: 'rgba(59, 130, 246, 0.15)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '11px',
-                color: '#3b82f6',
-                fontWeight: 'bold',
-                pointerEvents: 'none',
-                zIndex: 1000,
-                animation: 'pulse 1s infinite',
-                boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)',
-              }}
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              nodeTypes={nodeTypes}
+              onNodesChange={handleNodesChange}
+              onEdgesChange={handleEdgesChange}
+              onConnect={onConnect}
+              onConnectStart={onConnectStart}
+              onConnectEnd={onConnectEnd}
+              onNodeClick={onNodeClick}
+              fitView
+              attributionPosition="bottom-left"
+              deleteKeyCode={['Backspace', 'Delete']}
             >
-              <div style={{ textAlign: 'center' }}>
-                <div>📦</div>
-                <div>Drop {draggedItem.data?.name}</div>
-              </div>
-            </div>
-          )}
-          
-          {/* Empty State */}
-          {storeNodes.length === 0 && (
-            <EmptyState onAddAgent={handleAddAgentFromEmpty} />
-          )}
-          </ReactFlow>
-        </div>
-      </div>
+              <Background variant={BackgroundVariant.Dots} />
+              <Controls />
+              <MiniMap nodeColor={minimapNodeColor} />
 
-      {/* Chat Test Dialog */}
-      <ChatTestDialog />
+              {/* Visual feedback for drag over */}
+              {/* {dragOverPosition && draggedItem && (
+                // <div
+                //   style={{
+                //     position: 'absolute',
+                //     left: dragOverPosition.x,
+                //     top: dragOverPosition.y,
+                //     width: 120,
+                //     height: 60,
+                //     border: '3px dashed #3b82f6',
+                //     borderRadius: '12px',
+                //     backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                //     display: 'flex',
+                //     alignItems: 'center',
+                //     justifyContent: 'center',
+                //     fontSize: '11px',
+                //     color: '#3b82f6',
+                //     fontWeight: 'bold',
+                //     pointerEvents: 'none',
+                //     zIndex: 1000,
+                //     animation: 'pulse 1s infinite',
+                //     boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)',
+                //   }}
+                // >
+                //   <div style={{ textAlign: 'center' }}>
+                //     <div>📦</div>
+                //     <div>Drop {draggedItem.data?.name}</div>
+                //   </div>
+                // </div>
+              )} */}
 
-      {/* Agent Selection Popup for Drag-to-Create */}
-      {dragToCreateState.showAgentPopup && dragToCreateState.screenPosition && (
-        <div
-          style={{
-            position: 'fixed',
-            left: dragToCreateState.screenPosition.x - 80,
-            top: dragToCreateState.screenPosition.y - 100,
-            zIndex: 2000,
-            backgroundColor: 'white',
-            border: '1px solid #e5e7eb',
-            borderRadius: '8px',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-            padding: '8px',
-            minWidth: '160px',
-          }}
-        >
-          <div style={{
-            fontSize: '10px',
-            color: '#6b7280',
-            marginBottom: '6px',
-            fontWeight: '500',
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px'
-          }}>
-            Select Agent Type
+              {/* Empty State */}
+              {storeNodes.length === 0 && (
+                <EmptyState onAddAgent={handleAddAgentFromEmpty} />
+              )}
+            </ReactFlow>
           </div>
-          
-          {[
-            { id: 'llm', name: 'LLM Agent', icon: <SparkleSolidIcon size={1} style={{ color: '#3b82f6' }} /> },
-            { id: 'sequential', name: 'Sequential', icon: <WorkflowIcon size={1} style={{ color: '#3b82f6' }} /> },
-            { id: 'parallel', name: 'Parallel', icon: <PlayIcon size={1} style={{ color: '#3b82f6' }} /> },
-            { id: 'loop', name: 'Loop', icon: <SettingsIcon size={1} style={{ color: '#3b82f6' }} /> },
-          ].map((agent) => (
+        </div>
+
+        {/* Chat Test Dialog */}
+        <ChatTestDialog />
+
+        {/* Agent Selection Popup for Drag-to-Create */}
+        {dragToCreateState.showAgentPopup && dragToCreateState.screenPosition && (
+          <div
+            style={{
+              position: 'fixed',
+              left: dragToCreateState.screenPosition.x - 80,
+              top: dragToCreateState.screenPosition.y - 100,
+              zIndex: 2000,
+              backgroundColor: 'white',
+              border: '1px solid #e5e7eb',
+              borderRadius: '8px',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+              padding: '8px',
+              minWidth: '160px',
+            }}
+          >
+            <div style={{
+              fontSize: '10px',
+              color: '#6b7280',
+              marginBottom: '6px',
+              fontWeight: '500',
+              textTransform: 'uppercase',
+              letterSpacing: '0.5px'
+            }}>
+              Select Agent Type
+            </div>
+
+            {[
+              { id: 'llm', name: 'LLM Agent', icon: <SparkleSolidIcon size={1} style={{ color: '#3b82f6' }} /> },
+              { id: 'sequential', name: 'Sequential', icon: <WorkflowIcon size={1} style={{ color: '#3b82f6' }} /> },
+              { id: 'parallel', name: 'Parallel', icon: <PlayIcon size={1} style={{ color: '#3b82f6' }} /> },
+              { id: 'loop', name: 'Loop', icon: <SettingsIcon size={1} style={{ color: '#3b82f6' }} /> },
+            ].map((agent) => (
+              <button
+                key={agent.id}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDragToCreateAgent(agent.id);
+                }}
+                style={{
+                  width: '100%',
+                  padding: '6px 8px',
+                  border: 'none',
+                  borderRadius: '4px',
+                  backgroundColor: 'transparent',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  fontSize: '12px',
+                  transition: 'background-color 0.2s ease',
+                  marginBottom: '2px',
+                }}
+                onMouseOver={(e) => {
+                  e.currentTarget.style.backgroundColor = '#f3f4f6';
+                }}
+                onMouseOut={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                }}
+              >
+                <span>{agent.icon}</span>
+                <span style={{ color: '#374151' }}>{agent.name}</span>
+              </button>
+            ))}
+
             <button
-              key={agent.id}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleDragToCreateAgent(agent.id);
-              }}
+              onClick={cancelDragToCreate}
               style={{
                 width: '100%',
                 padding: '6px 8px',
-                border: 'none',
+                border: '1px solid #e5e7eb',
                 borderRadius: '4px',
-                backgroundColor: 'transparent',
+                backgroundColor: 'white',
                 cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                fontSize: '12px',
-                transition: 'background-color 0.2s ease',
-                marginBottom: '2px',
-              }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.backgroundColor = '#f3f4f6';
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.backgroundColor = 'transparent';
+                fontSize: '11px',
+                color: '#6b7280',
+                marginTop: '4px',
               }}
             >
-              <span>{agent.icon}</span>
-              <span style={{ color: '#374151' }}>{agent.name}</span>
+              Cancel
             </button>
-          ))}
-          
-          <button
-            onClick={cancelDragToCreate}
+          </div>
+        )}
+
+        {/* Overlay to catch clicks when popup is open */}
+        {dragToCreateState.showAgentPopup && (
+          <div
             style={{
-              width: '100%',
-              padding: '6px 8px',
-              border: '1px solid #e5e7eb',
-              borderRadius: '4px',
-              backgroundColor: 'white',
-              cursor: 'pointer',
-              fontSize: '11px',
-              color: '#6b7280',
-              marginTop: '4px',
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              zIndex: 1999,
             }}
-          >
-            Cancel
-          </button>
-        </div>
-      )}
+            onClick={cancelDragToCreate}
+          />
+        )}
 
-      {/* Overlay to catch clicks when popup is open */}
-      {dragToCreateState.showAgentPopup && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            zIndex: 1999,
-          }}
-          onClick={cancelDragToCreate}
-        />
-      )}
-
-    </div>
+      </div>
     </DragToCreateContext.Provider>
   );
 };

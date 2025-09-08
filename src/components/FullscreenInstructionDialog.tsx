@@ -104,8 +104,8 @@ const FullscreenInstructionDialog: React.FC<FullscreenInstructionDialogProps> = 
   return (
     <>
       <style>{dialogAnimationStyles}</style>
-      <Dialog 
-        open={open} 
+      <Dialog
+        open={open}
         onOpenChange={(open) => !open && handleCancel()}
         size="large"
         aria-labelledby="instruction-dialog"
@@ -136,7 +136,7 @@ const FullscreenInstructionDialog: React.FC<FullscreenInstructionDialogProps> = 
               }}>
                 {agentType}
               </span>
-              <Button 
+              <Button
                 appearance="transparent"
                 onClick={handleCancel}
                 style={{
@@ -160,14 +160,14 @@ const FullscreenInstructionDialog: React.FC<FullscreenInstructionDialogProps> = 
           }}
         >
           <FormField style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-            <FormFieldLabel style={{
+            {/* <FormFieldLabel style={{
               fontSize: 'var(--salt-text-fontSize)',
               fontWeight: 'var(--salt-text-fontWeight-strong)',
               marginBottom: 'var(--salt-spacing-200)',
               color: 'var(--salt-content-primary-foreground)'
             }}>
               {fieldLabel}
-            </FormFieldLabel>
+            </FormFieldLabel> */}
             <div style={{
               fontSize: 'var(--salt-text-fontSize-small)',
               color: 'var(--salt-content-secondary-foreground)',
@@ -196,23 +196,13 @@ const FullscreenInstructionDialog: React.FC<FullscreenInstructionDialogProps> = 
                   fontFamily: 'var(--salt-text-fontFamily)'
                 }
               }}
-            />
-            <div style={{
-              marginTop: 'var(--salt-spacing-200)',
-              fontSize: 'var(--salt-text-fontSize-small)',
-              color: 'var(--salt-content-secondary-foreground)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center'
-            }}>
-              <span>Provide comprehensive details and context for this field</span>
-              <span style={{
+              endAdornment={<span style={{
                 fontWeight: 'var(--salt-text-fontWeight-medium)',
                 color: value.length > 0 ? 'var(--salt-content-primary-foreground)' : 'var(--salt-content-tertiary-foreground)'
               }}>
                 {value.length} characters
-              </span>
-            </div>
+              </span>}
+            />
           </FormField>
         </DialogContent>
 
@@ -224,8 +214,8 @@ const FullscreenInstructionDialog: React.FC<FullscreenInstructionDialogProps> = 
           >
             Cancel
           </Button>
-          <Button 
-            sentiment="accented" 
+          <Button
+            sentiment="accented"
             onClick={handleSave}
           >
             Save Changes

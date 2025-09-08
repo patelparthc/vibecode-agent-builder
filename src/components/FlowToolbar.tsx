@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Button } from '@salt-ds/core';
-import { useReactFlow } from 'reactflow';
+import { getNodesBounds, getViewportForBounds, useReactFlow } from 'reactflow';
 import { toPng } from 'html-to-image';
 import { useFlowStore } from '../store/flowStore';
 import JsonExportDialog from './JsonExportDialog';
-
+import { DeleteIcon, ExportIcon, ExportSolidIcon, FolderOpenIcon, ImageIcon, PlayIcon, SaveIcon, SaveSolidIcon } from '@salt-ds/icons';
+const imageWidth = 1024;
+const imageHeight = 768;
 const FlowToolbar: React.FC = () => {
   const { nodes, edges, clearFlow, exportFlow, loadFlow, startFullSystemTest, isTestingFullSystem } = useFlowStore();
   const { getNodes, fitView } = useReactFlow();
@@ -44,17 +46,17 @@ const FlowToolbar: React.FC = () => {
   };
 
   const handleExportImage = async () => {
+
     try {
       const reactFlowNodes = getNodes();
-      
+
       if (reactFlowNodes.length === 0) {
         alert('No nodes to export. Please add some agents to the flow first.');
         return;
       }
 
       // Use ReactFlow's built-in fitView to fit all nodes in view
-      fitView({ 
-        padding: 50,
+      fitView({
         duration: 300
       });
 
@@ -62,25 +64,40 @@ const FlowToolbar: React.FC = () => {
       await new Promise(resolve => setTimeout(resolve, 500));
 
       // Find the main ReactFlow container and take a screenshot
-      const reactFlowElement = document.querySelector('.react-flow');
+      const reactFlowElement = document.querySelector('.react-flow__viewport');
       if (!reactFlowElement) {
         console.error('ReactFlow container not found');
         return;
       }
 
+      // we calculate a transform for the nodes so that all nodes are visible
+      // we then overwrite the transform of the `.react-flow__viewport` element
+      // with the style option of the html-to-image library
+      const nodesBounds = getNodesBounds(getNodes());
+      const viewport = getViewportForBounds(nodesBounds, imageWidth, imageHeight, 0.5, 2);
+
       // Take screenshot with simple settings
+
       const dataUri = await toPng(reactFlowElement as HTMLElement, {
-        backgroundColor: '#ffffff',
         pixelRatio: 2,
-        quality: 0.95
-      });
+        backgroundColor: 'white',
+        quality: 0.95,
+        width: imageWidth,
+        height: imageHeight,
+        style: {
+          width: `${imageWidth}px`,
+          height: `${imageHeight}px`,
+          transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
+        },
+      })
+
 
       // Download the image
       const link = document.createElement('a');
       link.download = `agentic-flow-${Date.now()}.png`;
       link.href = dataUri;
       link.click();
-      
+
     } catch (error) {
       console.error('Error exporting image:', error);
       alert('Error exporting image. Please try again.');
@@ -111,39 +128,39 @@ const FlowToolbar: React.FC = () => {
       boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
     }}>
       <Button variant="secondary" onClick={handleSave} disabled={nodes.length === 0} title="Save flow to file">
-        💾
+        <SaveIcon />
       </Button>
 
       <Button variant="secondary" onClick={handleLoad} title="Load flow from file">
-        📁
+        <FolderOpenIcon />
       </Button>
 
       <div style={{ width: '1px', background: '#e5e7eb', margin: '0 4px' }} />
 
-      <Button 
-        variant={isTestingFullSystem ? "cta" : "secondary"} 
-        onClick={() => startFullSystemTest()} 
-        disabled={nodes.length === 0} 
+      <Button
+        variant={isTestingFullSystem ? "cta" : "secondary"}
+        onClick={() => startFullSystemTest()}
+        disabled={nodes.length === 0}
         title="Test full system"
         style={{
           backgroundColor: isTestingFullSystem ? '#10b981' : undefined,
           color: isTestingFullSystem ? 'white' : undefined,
         }}
       >
-        ▶️
+        <PlayIcon />
       </Button>
 
       <Button variant="secondary" onClick={handleExportImage} disabled={nodes.length === 0} title="Export as image">
-        📤
+        <ImageIcon />
       </Button>
 
       <div style={{ width: '1px', background: '#e5e7eb', margin: '0 4px' }} />
 
       <Button variant="secondary" onClick={handleClear} disabled={nodes.length === 0} title="Clear flow">
-        🗑️
+        <DeleteIcon />
       </Button>
 
-      <div className="flow-stats" style={{
+      {/* <div className="flow-stats" style={{
         marginLeft: '12px',
         display: 'flex',
         alignItems: 'center',
@@ -155,8 +172,8 @@ const FlowToolbar: React.FC = () => {
       }}>
         <span>Nodes: {nodes.length}</span>
         <span>Connections: {edges.length}</span>
-      </div>
-      
+      </div> */}
+
       <JsonExportDialog
         isOpen={showJsonDialog}
         jsonData={jsonData}

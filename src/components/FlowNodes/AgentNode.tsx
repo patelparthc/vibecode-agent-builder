@@ -58,7 +58,7 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
       ...data
     }));
   }, [data]);
-  
+
   // Check if this is the root agent (first agent added to canvas)
   const isRootAgent = React.useMemo(() => {
     const rootAgentId = getRootAgentId();
@@ -69,10 +69,10 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
   const getConnectedNodes = React.useMemo(() => {
     const connectedModels: string[] = [];
     const connectedTools: string[] = [];
-    
+
     // Find edges targeting this node
     const incomingEdges = edges.filter(edge => edge.target === id);
-    
+
     incomingEdges.forEach(edge => {
       const sourceNode = nodes.find(node => node.id === edge.source);
       if (sourceNode) {
@@ -83,7 +83,7 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
         }
       }
     });
-    
+
     return { models: connectedModels, tools: connectedTools };
   }, [edges, nodes, id]);
 
@@ -110,7 +110,7 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
 
   const openInstructionDialog = (field: string, fieldLabel: string) => {
     console.log('openInstructionDialog called with field:', field, 'fieldLabel:', fieldLabel);
-    
+
     let currentValue = '';
     let title = '';
     let description = '';
@@ -145,14 +145,14 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
       currentValue,
       fieldLabel
     };
-    
+
     console.log('Setting dialog state:', newDialogState);
     setDialogState(newDialogState);
   };
 
   const handleDialogSave = (value: string) => {
     const { field } = dialogState;
-    
+
     if (field === 'description' || field === 'instruction') {
       handleInputChange(field, value);
     } else {
@@ -198,12 +198,12 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
 
     const typeNames = agentNames[agentType as keyof typeof agentNames] || ['Agent'];
     const existingNames = nodes.map(n => n.data.name);
-    
+
     for (const baseName of typeNames) {
       if (!existingNames.includes(baseName)) {
         return baseName;
       }
-      
+
       // Try with numbers
       for (let i = 2; i <= 10; i++) {
         const numberedName = `${baseName}${i}`;
@@ -212,7 +212,7 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
         }
       }
     }
-    
+
     // Fallback with timestamp
     return `${typeNames[0]}${Date.now().toString().slice(-4)}`;
   };
@@ -220,10 +220,10 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
   const handleAddConnectedAgent = (agentType: string) => {
     const nodeId = `${agentType}-${Date.now()}`;
     const uniqueName = generateUniqueAgentName(agentType, nodes);
-    
+
     let nodeData;
     let reactFlowNodeType;
-    
+
     if (agentType === 'llm') {
       reactFlowNodeType = 'agent';
       nodeData = {
@@ -245,8 +245,8 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
         name: uniqueName,
         description: `${agentType.charAt(0).toUpperCase() + agentType.slice(1)} execution workflow`,
         config: agentType === 'parallel' ? { maxConcurrent: 3 } :
-               agentType === 'loop' ? { maxIterations: 10, condition: '' } :
-               agentType === 'sequential' ? { continueOnError: false } : {},
+          agentType === 'loop' ? { maxIterations: 10, condition: '' } :
+            agentType === 'sequential' ? { continueOnError: false } : {},
       };
     }
 
@@ -254,7 +254,7 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
     // Calculate position: parent.x + 15px, parent.y + parent.height + 10px
     const newX = (positionAbsolute?.x || 0) + 15;
     const newY = (positionAbsolute?.y || 0) + (height || 200) + 10;
-    
+
     const newNode = {
       id: nodeId,
       type: reactFlowNodeType,
@@ -277,7 +277,7 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
     addNode(newNode);
     addStoreEdge(newEdge);
   };
-  
+
   // Safety check
   if (!data) {
     console.error('AgentNode: No data provided');
@@ -316,88 +316,89 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
   };
 
   return (
-    <StackLayout style={{ 
-      width: isExpanded ? '300px' : '266px', 
+    <StackLayout style={{
+      width: isExpanded ? '300px' : '266px',
       position: 'relative',
       transition: 'width 0.3s ease-in-out'
     }} align="center">
-      <Card 
-        accent={isExpanded ? 'top' : 'left'} 
+      <Card
+        accent={isExpanded ? 'top' : 'left'}
         hoverable
         className={`agent-node ${selected ? 'selected' : ''}`}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         style={{
-          border: selected 
-            ? '2px solid #3b82f6' 
-            : isRootAgent 
-              ? '2px solid #10b981' 
-              : '1px solid var(--salt-separable-secondary-borderColor)',
+          border: selected
+            ? (isRootAgent ? '0.5px solid #10b981' : '0.5px solid #3b82f6')
+            : (isRootAgent
+              ? '0.5px solid #10b981'
+              : '0.5px solid var(--salt-separable-secondary-borderColor)'),
           borderRadius: '3px',
           transition: 'all 0.3s ease-in-out',
           width: '100%',
           zIndex: 1,
           overflow: 'visible',
+          '--saltCard-accent-color': isRootAgent ? '#10b981' : '#3b82f6',
           '--salt-accent-primary-background': isRootAgent ? '#10b981' : '#3b82f6',
           '--salt-accent-primary-borderColor': isRootAgent ? '#10b981' : '#3b82f6',
           boxShadow: isRootAgent ? '0 0 0 1px rgba(16, 185, 129, 0.2)' : undefined,
           position: 'relative'
         } as React.CSSProperties}
       >
-      {/* Multiple input handles for different connection types */}
-      {formData.type === 'llm' && (
-        <>
-          <Handle 
-            type="target" 
-            position={Position.Left} 
-            id="model-input"
-            style={{ 
-              top: isExpanded ? '25%' : '68%', 
-              background: '#10b981', 
-              border: '2px solid white',
-              width: '12px',
-              height: '12px',
-              zIndex: 20,
-              transition: 'top 0.3s ease-in-out'
-            }}
-            title="Connect to Model"
-          />
-          <Handle 
-            type="target" 
-            position={Position.Left} 
-            id="tools-input"
-            style={{ 
-              top: isExpanded ? '95%' : '78%', 
-              background: '#f59e0b', 
-              border: '2px solid white',
-              width: '12px',
-              height: '12px',
-              zIndex: 20,
-              transition: 'top 0.3s ease-in-out'
-            }}
-            title="Connect to Tools"
-          />
-          {!isRootAgent && (
-            <Handle 
-              type="target" 
-              position={Position.Top} 
-              id="agents-input"
-              style={{ 
-                background: '#3b82f6', 
+        {/* Multiple input handles for different connection types */}
+        {formData.type === 'llm' && (
+          <>
+            <Handle
+              type="target"
+              position={Position.Left}
+              id="model-input"
+              style={{
+                top: isExpanded ? '20%' : '75%',
+                background: '#10b981',
                 border: '2px solid white',
                 width: '12px',
                 height: '12px',
-                zIndex: 20
+                zIndex: 20,
+                transition: 'top 0.3s ease-in-out'
               }}
-              title="Connect to other Agents"
+              title="Connect to Model"
             />
-          )}
-        </>
-      )}
-      {formData.type !== 'llm' && !isRootAgent && (
-        <Handle type="target" position={Position.Top} />
-      )}
-      
+            <Handle
+              type="target"
+              position={Position.Left}
+              id="tools-input"
+              style={{
+                top: isExpanded ? '85%' : '85%',
+                background: '#f59e0b',
+                border: '2px solid white',
+                width: '12px',
+                height: '12px',
+                zIndex: 20,
+                transition: 'top 0.3s ease-in-out'
+              }}
+              title="Connect to Tools"
+            />
+            {!isRootAgent && (
+              <Handle
+                type="target"
+                position={Position.Top}
+                id="agents-input"
+                style={{
+                  background: '#3b82f6',
+                  border: '2px solid white',
+                  width: '12px',
+                  height: '12px',
+                  zIndex: 20
+                }}
+                title="Connect to other Agents"
+              />
+            )}
+          </>
+        )}
+        {formData.type !== 'llm' && !isRootAgent && (
+          <Handle type="target" position={Position.Top} />
+        )}
+
         <StackLayout gap={2} align="start" style={{ padding: '4px' }}>
           <FlexLayout justify="space-between" align="center" style={{ width: '100%', minHeight: '32px' }}>
             <FlexLayout align="center" gap={2} style={{ flex: 1 }}>
@@ -433,16 +434,16 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
               >
                 {isExpanded ? <ChevronUpIcon size={0.75} /> : <ChevronDownIcon size={0.75} />}
               </Button>
-              
+
               <Button
                 variant="secondary"
                 onClick={(e) => {
                   e.stopPropagation();
                   startAgentTest(id);
                 }}
-                style={{ 
-                  fontSize: '12px', 
-                  minWidth: '24px', 
+                style={{
+                  fontSize: '12px',
+                  minWidth: '24px',
                   padding: '4px',
                   color: isTestingAgent === id ? 'var(--salt-status-success-foreground)' : undefined
                 }}
@@ -451,11 +452,11 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
               </Button>
             </FlexLayout>
           </FlexLayout>
-          
+
           <Text style={{ textTransform: 'capitalize', color: 'var(--salt-content-secondary-foreground)' }}>
             {data.type || 'unknown'} Agent
           </Text>
-          
+
           <Text style={{ color: 'var(--salt-content-primary-foreground)' }}>
             {data.description || 'No description available'}
           </Text>
@@ -463,11 +464,11 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
           {/* Connection status for LLM agents - using same style as ModelNode */}
           {formData.type === 'llm' && (
             <div style={{ fontSize: '11px', color: '#6b7280' }}>
-              <div>Model: {getConnectedNodes.models.length > 0 ? getConnectedNodes.models[0] : 
+              <div>Model: {getConnectedNodes.models.length > 0 ? getConnectedNodes.models[0] :
                 <span style={{ color: '#ef4444' }}>Not Connected</span>
               }</div>
               {!isExpanded && (
-                <div>Tools: {getConnectedNodes.tools.length > 0 ? getConnectedNodes.tools.length : 
+                <div>Tools: {getConnectedNodes.tools.length > 0 ? getConnectedNodes.tools.length :
                   <span style={{ color: '#ef4444' }}>None</span>
                 }</div>
               )}
@@ -481,331 +482,332 @@ const AgentNode: React.FC<NodeProps<AgentNodeData>> = ({ data, selected, id, pos
           )}
         </StackLayout>
 
-      {isExpanded && (
-        <div style={{
-          marginTop: '4px',
-          paddingTop: '4px',
-          borderTop: '1px solid var(--salt-separable-secondary-borderColor)',
-          fontSize: '11px',
-          padding: '4px',
-          animation: 'fadeInSlideDown 0.3s ease-in-out',
-          transformOrigin: 'top'
-        }}>
-          <div style={{ display: 'grid', gap: '8px' }}>
-            {/* Name */}
-            <FormField>
-              <FormFieldLabel>Name</FormFieldLabel>
-              <Input
-                variant="secondary"
-                value={formData.name || ''}
-                onChange={(e) => handleInputChange('name', e.target.value)}
-                placeholder="Enter agent name (e.g., Customer Support Agent)"
-                style={{
-                  fontSize: '10px'
-                }}
-              />
-            </FormField>
+        {isExpanded && (
+          <div style={{
+            marginTop: '4px',
+            paddingTop: '4px',
+            borderTop: '1px solid var(--salt-separable-secondary-borderColor)',
+            fontSize: '11px',
+            padding: '4px',
+            paddingBottom: '40px', // Add bottom padding to prevent overlap with hover buttons
+            animation: 'fadeInSlideDown 0.3s ease-in-out',
+            transformOrigin: 'top'
+          }}>
+            <div style={{ display: 'grid', gap: '8px' }}>
+              {/* Name */}
+              <FormField>
+                <FormFieldLabel>Name</FormFieldLabel>
+                <Input
+                  variant="secondary"
+                  value={formData.name || ''}
+                  onChange={(e) => handleInputChange('name', e.target.value)}
+                  placeholder="Enter agent name (e.g., Customer Support Agent)"
+                  style={{
+                    fontSize: '10px'
+                  }}
+                />
+              </FormField>
 
-            {/* Description */}
-            <FormField>
-              <FormFieldLabel>Description</FormFieldLabel>
-              <Input
-                variant="secondary"
-                value={formData.description || ''}
-                onChange={(e) => handleInputChange('description', e.target.value)}
-                placeholder="Brief description of the agent's purpose and capabilities"
-                endAdornment={
-                  <div
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      console.log('Description expand icon clicked');
-                      openInstructionDialog('description', 'Description');
-                    }}
-                    style={{
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      padding: '2px',
-                      borderRadius: '2px',
-                      transition: 'background-color 0.2s ease'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = 'var(--salt-actionable-secondary-background-hover)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = 'transparent';
-                    }}
-                  >
-                    <ExpandIcon size={1} />
-                  </div>
-                }
-                style={{
-                  fontSize: '10px'
-                }}
-              />
-            </FormField>
+              {/* Description */}
+              <FormField>
+                <FormFieldLabel>Description</FormFieldLabel>
+                <Input
+                  variant="secondary"
+                  value={formData.description || ''}
+                  onChange={(e) => handleInputChange('description', e.target.value)}
+                  placeholder="Brief description of the agent's purpose and capabilities"
+                  endAdornment={
+                    <div
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        console.log('Description expand icon clicked');
+                        openInstructionDialog('description', 'Description');
+                      }}
+                      style={{
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '2px',
+                        borderRadius: '2px',
+                        transition: 'background-color 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = 'var(--salt-actionable-secondary-background-hover)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'transparent';
+                      }}
+                    >
+                      <ExpandIcon size={1} />
+                    </div>
+                  }
+                  style={{
+                    fontSize: '10px'
+                  }}
+                />
+              </FormField>
 
-            {/* Instruction */}
-            <FormField>
-              <FormFieldLabel>Instruction</FormFieldLabel>
-              <Input
-                variant="secondary"
-                value={formData.instruction || ''}
-                onChange={(e) => handleInputChange('instruction', e.target.value)}
-                placeholder="System prompt or specific instructions for the agent"
-                endAdornment={
-                  <div
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      console.log('Instruction expand icon clicked');
-                      openInstructionDialog('instruction', 'Instruction');
-                    }}
-                    style={{
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      padding: '2px',
-                      borderRadius: '2px',
-                      transition: 'background-color 0.2s ease'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = 'var(--salt-actionable-secondary-background-hover)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = 'transparent';
-                    }}
-                  >
-                    <ExpandIcon size={1} />
-                  </div>
-                }
-                style={{
-                  fontSize: '10px'
-                }}
-              />
-            </FormField>
+              {/* Instruction */}
+              <FormField>
+                <FormFieldLabel>Instruction</FormFieldLabel>
+                <Input
+                  variant="secondary"
+                  value={formData.instruction || ''}
+                  onChange={(e) => handleInputChange('instruction', e.target.value)}
+                  placeholder="System prompt or specific instructions for the agent"
+                  endAdornment={
+                    <div
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        console.log('Instruction expand icon clicked');
+                        openInstructionDialog('instruction', 'Instruction');
+                      }}
+                      style={{
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '2px',
+                        borderRadius: '2px',
+                        transition: 'background-color 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = 'var(--salt-actionable-secondary-background-hover)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'transparent';
+                      }}
+                    >
+                      <ExpandIcon size={1} />
+                    </div>
+                  }
+                  style={{
+                    fontSize: '10px'
+                  }}
+                />
+              </FormField>
 
-            {/* Agent Config Section */}
-            <Text style={{ marginTop: '8px', marginBottom: '4px', fontWeight: 'var(--salt-text-fontWeight-strong)', color: 'var(--salt-content-primary-foreground)' }}>
-              Agent Config
-            </Text>
+              {/* Agent Config Section */}
+              <Text style={{ marginTop: '8px', marginBottom: '4px', fontWeight: 'var(--salt-text-fontWeight-strong)', color: 'var(--salt-content-primary-foreground)' }}>
+                Agent Config
+              </Text>
 
-            {/* Output key */}
-            <FormField>
-              <FormFieldLabel>Output key</FormFieldLabel>
-              <Input
-                variant="secondary"
-                value={formData.config?.outputKey || ''}
-                onChange={(e) => handleConfigChange('outputKey', e.target.value)}
-                placeholder="Key for output data (e.g., response, result, answer)"
-                endAdornment={
-                  <div
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      console.log('Output Key expand icon clicked');
-                      openInstructionDialog('outputKey', 'Output Key');
-                    }}
-                    style={{
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      padding: '2px',
-                      borderRadius: '2px',
-                      transition: 'background-color 0.2s ease'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = 'var(--salt-actionable-secondary-background-hover)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = 'transparent';
-                    }}
-                  >
-                    <ExpandIcon size={1} />
-                  </div>
-                }
-                style={{
-                  fontSize: '10px'
-                }}
-              />
-            </FormField>
+              {/* Output key */}
+              <FormField>
+                <FormFieldLabel>Output key</FormFieldLabel>
+                <Input
+                  variant="secondary"
+                  value={formData.config?.outputKey || ''}
+                  onChange={(e) => handleConfigChange('outputKey', e.target.value)}
+                  placeholder="Key for output data (e.g., response, result, answer)"
+                  endAdornment={
+                    <div
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        console.log('Output Key expand icon clicked');
+                        openInstructionDialog('outputKey', 'Output Key');
+                      }}
+                      style={{
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '2px',
+                        borderRadius: '2px',
+                        transition: 'background-color 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = 'var(--salt-actionable-secondary-background-hover)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'transparent';
+                      }}
+                    >
+                      <ExpandIcon size={1} />
+                    </div>
+                  }
+                  style={{
+                    fontSize: '10px'
+                  }}
+                />
+              </FormField>
 
-            {/* Struct op */}
-            <FormField>
-              <FormFieldLabel>Struct op</FormFieldLabel>
-              <Input
-                variant="secondary"
-                value={formData.config?.structOp || ''}
-                onChange={(e) => handleConfigChange('structOp', e.target.value)}
-                placeholder="Structure operation mode (e.g., json, xml, plain)"
-                endAdornment={
-                  <div
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      console.log('Struct Op expand icon clicked');
-                      openInstructionDialog('structOp', 'Struct Op');
-                    }}
-                    style={{
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      padding: '2px',
-                      borderRadius: '2px',
-                      transition: 'background-color 0.2s ease'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = 'var(--salt-actionable-secondary-background-hover)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = 'transparent';
-                    }}
-                  >
-                    <ExpandIcon size={1} />
-                  </div>
-                }
-                style={{
-                  fontSize: '10px'
-                }}
-              />
-            </FormField>
+              {/* Struct op */}
+              <FormField>
+                <FormFieldLabel>Struct op</FormFieldLabel>
+                <Input
+                  variant="secondary"
+                  value={formData.config?.structOp || ''}
+                  onChange={(e) => handleConfigChange('structOp', e.target.value)}
+                  placeholder="Structure operation mode (e.g., json, xml, plain)"
+                  endAdornment={
+                    <div
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        console.log('Struct Op expand icon clicked');
+                        openInstructionDialog('structOp', 'Struct Op');
+                      }}
+                      style={{
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '2px',
+                        borderRadius: '2px',
+                        transition: 'background-color 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = 'var(--salt-actionable-secondary-background-hover)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'transparent';
+                      }}
+                    >
+                      <ExpandIcon size={1} />
+                    </div>
+                  }
+                  style={{
+                    fontSize: '10px'
+                  }}
+                />
+              </FormField>
 
-            {/* Global instruction */}
-            <FormField>
-              <FormFieldLabel>Global instruction</FormFieldLabel>
-              <Input
-                variant="secondary"
-                value={formData.config?.globalInstruction || ''}
-                onChange={(e) => handleConfigChange('globalInstruction', e.target.value)}
-                placeholder="Global context or instructions applied to all interactions"
-                endAdornment={
-                  <div
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      console.log('Global Instruction expand icon clicked');
-                      openInstructionDialog('globalInstruction', 'Global Instruction');
-                    }}
-                    style={{
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      padding: '2px',
-                      borderRadius: '2px',
-                      transition: 'background-color 0.2s ease'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = 'var(--salt-actionable-secondary-background-hover)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = 'transparent';
-                    }}
-                  >
-                    <ExpandIcon size={1} />
-                  </div>
-                }
-                style={{
-                  fontSize: '10px'
-                }}
-              />
-            </FormField>
+              {/* Global instruction */}
+              <FormField>
+                <FormFieldLabel>Global instruction</FormFieldLabel>
+                <Input
+                  variant="secondary"
+                  value={formData.config?.globalInstruction || ''}
+                  onChange={(e) => handleConfigChange('globalInstruction', e.target.value)}
+                  placeholder="Global context or instructions applied to all interactions"
+                  endAdornment={
+                    <div
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        console.log('Global Instruction expand icon clicked');
+                        openInstructionDialog('globalInstruction', 'Global Instruction');
+                      }}
+                      style={{
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '2px',
+                        borderRadius: '2px',
+                        transition: 'background-color 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = 'var(--salt-actionable-secondary-background-hover)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'transparent';
+                      }}
+                    >
+                      <ExpandIcon size={1} />
+                    </div>
+                  }
+                  style={{
+                    fontSize: '10px'
+                  }}
+                />
+              </FormField>
+            </div>
+
+            {/* Show only connected tools */}
+            {getConnectedNodes.tools.length > 0 && (
+              <>
+                <Text style={{ marginTop: '12px', marginBottom: '4px', fontWeight: 'var(--salt-text-fontWeight-strong)', color: 'var(--salt-content-primary-foreground)' }}>Connected Tools:</Text>
+                <div style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '4px',
+                  marginTop: '2px'
+                }}>
+                  {getConnectedNodes.tools.map((toolName, index) => (
+                    <span key={index} style={{
+                      fontSize: '9px',
+                      backgroundColor: '#f59e0b',
+                      color: 'white',
+                      padding: '2px 6px',
+                      borderRadius: '8px',
+                      fontWeight: '500'
+                    }}>
+                      {toolName}
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
+        )}
 
-          {/* Show only connected tools */}
-          {getConnectedNodes.tools.length > 0 && (
-            <>
-              <Text style={{ marginTop: '12px', marginBottom: '4px', fontWeight: 'var(--salt-text-fontWeight-strong)', color: 'var(--salt-content-primary-foreground)' }}>Connected Tools:</Text>
-              <div style={{ 
-                display: 'flex', 
-                flexWrap: 'wrap', 
-                gap: '4px',
-                marginTop: '2px'
-              }}>
-                {getConnectedNodes.tools.map((toolName, index) => (
-                  <span key={index} style={{
-                    fontSize: '9px',
-                    backgroundColor: '#f59e0b',
-                    color: 'white',
-                    padding: '2px 6px',
-                    borderRadius: '8px',
-                    fontWeight: '500'
-                  }}>
-                    {toolName}
-                  </span>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      )}
+        {/* Hover-only bottom action buttons */}
+        {isHovered && (
+          <div style={{
+            position: 'absolute',
+            bottom: '8px',
+            right: '8px',
+            display: 'flex',
+            gap: '4px',
+            animation: 'fadeInSlideDown 0.2s ease-in-out',
+            zIndex: 10
+          }}>
+            <Button
+              variant="secondary"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowAgentDialog(true);
+              }}
+              style={{
+                fontSize: '12px',
+                minWidth: '24px',
+                padding: '4px',
+                backgroundColor: 'var(--salt-actionable-secondary-background)',
+                borderRadius: '50%'
+              }}
+              title="Add Connected Agent"
+            >
+              <AddIcon size={0.75} />
+            </Button>
 
-      {/* Hover-only bottom action buttons */}
-      {isHovered && (
-        <div style={{
-          position: 'absolute',
-          bottom: '8px',
-          right: '8px',
-          display: 'flex',
-          gap: '4px',
-          animation: 'fadeInSlideDown 0.2s ease-in-out',
-          zIndex: 10
-        }}>
-          <Button
-            variant="secondary"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowAgentDialog(true);
-            }}
-            style={{ 
-              fontSize: '12px', 
-              minWidth: '24px', 
-              padding: '4px',
-              backgroundColor: 'var(--salt-actionable-secondary-background)',
-              borderRadius: '50%'
-            }}
-            title="Add Connected Agent"
-          >
-            <AddIcon size={0.75} />
-          </Button>
-          
-          <Button
-            variant="secondary"
-            onClick={handleDeleteAgent}
-            style={{ 
-              fontSize: '12px', 
-              minWidth: '24px', 
-              padding: '4px',
-              color: 'var(--salt-status-error-foreground)',
-              backgroundColor: 'var(--salt-actionable-secondary-background)',
-              borderRadius: '50%'
-            }}
-            title="Delete Agent"
-          >
-            <DeleteIcon size={0.75} />
-          </Button>
-        </div>
-      )}
+            <Button
+              variant="secondary"
+              onClick={handleDeleteAgent}
+              style={{
+                fontSize: '12px',
+                minWidth: '24px',
+                padding: '4px',
+                color: 'var(--salt-status-error-foreground)',
+                backgroundColor: 'var(--salt-actionable-secondary-background)',
+                borderRadius: '50%'
+              }}
+              title="Delete Agent"
+            >
+              <DeleteIcon size={0.75} />
+            </Button>
+          </div>
+        )}
 
       </Card>
-      
-      <Handle 
-        type="source" 
+
+      <Handle
+        type="source"
         position={Position.Bottom}
-        style={{ 
+        style={{
           position: 'absolute',
           bottom: '-6px',
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 20,
-          background: '#3b82f6', 
+          background: '#3b82f6',
           border: '2px solid white',
           width: '12px',
           height: '12px'
         }}
         title="Drag to connect to other agents"
       />
-      
+
       {/* Agent Selection Dialog */}
       <AgentSelectionDialog
         open={showAgentDialog}

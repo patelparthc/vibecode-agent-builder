@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogActions, Button, Input, FormField, Card } from '@salt-ds/core';
+import { Dialog, DialogContent, DialogHeader, DialogActions, Button, Input, FormField, Card, SplitLayout } from '@salt-ds/core';
 import { SearchIcon, SparkleSolidIcon, WorkflowIcon, PlayIcon, SettingsIcon } from '@salt-ds/icons';
 import { useFlowStore } from '../store/flowStore';
 
@@ -19,7 +19,7 @@ const AgentSelectionDialog: React.FC<AgentSelectionDialogProps> = ({
   currentNodeId,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const { nodes } = useFlowStore();
+  const { nodes, getRootAgentId } = useFlowStore();
 
   // Reset search when dialog opens
   useEffect(() => {
@@ -29,34 +29,38 @@ const AgentSelectionDialog: React.FC<AgentSelectionDialogProps> = ({
   }, [open]);
 
   const agentTypes = [
-    { 
-      id: 'llm', 
-      name: 'LLM Agent', 
-      icon: <SparkleSolidIcon size={1.5} style={{ color: '#3b82f6' }} />, 
-      description: 'Large Language Model agent for text processing' 
+    {
+      id: 'llm',
+      name: 'LLM Agent',
+      icon: <SparkleSolidIcon size={1.5} style={{ color: '#3b82f6' }} />,
+      description: 'Large Language Model agent for text processing'
     },
-    { 
-      id: 'sequential', 
-      name: 'Sequential Workflow', 
-      icon: <WorkflowIcon size={1.5} style={{ color: '#3b82f6' }} />, 
-      description: 'Execute agents in sequence' 
+    {
+      id: 'sequential',
+      name: 'Sequential Workflow',
+      icon: <WorkflowIcon size={1.5} style={{ color: '#3b82f6' }} />,
+      description: 'Execute agents in sequence'
     },
-    { 
-      id: 'parallel', 
-      name: 'Parallel Workflow', 
-      icon: <PlayIcon size={1.5} style={{ color: '#3b82f6' }} />, 
-      description: 'Execute agents in parallel' 
+    {
+      id: 'parallel',
+      name: 'Parallel Workflow',
+      icon: <PlayIcon size={1.5} style={{ color: '#3b82f6' }} />,
+      description: 'Execute agents in parallel'
     },
-    { 
-      id: 'loop', 
-      name: 'Loop Workflow', 
-      icon: <SettingsIcon size={1.5} style={{ color: '#3b82f6' }} />, 
-      description: 'Execute agents in a loop' 
+    {
+      id: 'loop',
+      name: 'Loop Workflow',
+      icon: <SettingsIcon size={1.5} style={{ color: '#3b82f6' }} />,
+      description: 'Execute agents in a loop'
     },
   ];
 
   // Get existing agents that can be connected (exclude current node)
   const existingAgents = nodes.filter(node => node.id !== currentNodeId);
+
+  // Get current node data for display in preheader
+  const currentNode = nodes.find(node => node.id === currentNodeId);
+  const currentNodeName = currentNode?.data?.name || 'Unknown Agent';
 
   // Filter agent types based on search
   const filteredAgentTypes = agentTypes.filter(agent =>
@@ -66,8 +70,7 @@ const AgentSelectionDialog: React.FC<AgentSelectionDialogProps> = ({
 
   // Filter existing agents based on search
   const filteredExistingAgents = existingAgents.filter(agent =>
-    agent.data.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    agent.data.description?.toLowerCase().includes(searchTerm.toLowerCase())
+    agent.data.name?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleAgentSelect = (agentType: string) => {
@@ -81,27 +84,50 @@ const AgentSelectionDialog: React.FC<AgentSelectionDialogProps> = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent style={{ width: '700px', maxWidth: '90vw', maxHeight: '80vh', overflow: 'hidden' }}>
-        <DialogHeader header="Add Agent" />
-        
-        <div style={{ padding: 'var(--salt-spacing-300)', overflow: 'auto', maxHeight: '70vh' }}>
+    <Dialog
+      open={open}
+      disableDismiss
+      onOpenChange={(value) => !value && onClose()}
+      size="large"
+      aria-labelledby="agent-selection-dialog"
+    >
+      <SplitLayout
+        align="center"
+        startItem={
+          <DialogHeader
+            header={currentNode ? `Add Agent` : "Add Root Agent"}
+            preheader={currentNode ? `Select or Create new agent as child of parent agent "${currentNodeName}"` : undefined}
+          />
+        }
+      />
+
+      <DialogContent
+        style={{
+          height: "548px",
+          border:
+            "var(--salt-borderStyle-solid) var(--salt-separable-tertiary-borderColor) var(--salt-size-fixed-100)",
+          padding: "var(--salt-spacing-100)",
+          overflow: "auto"
+        }}
+      >
+        <div style={{ padding: 'var(--salt-spacing-200)' }}>
           {/* Search Input */}
-          <FormField label="Search agents">
+          <FormField>
             <Input
-              variant="secondary"
+              variant='secondary'
               value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
+              onChange={(event) => setSearchTerm((event.target as HTMLInputElement).value)}
               placeholder="Search for agents..."
               startAdornment={<SearchIcon />}
+              style={{ marginBottom: 'var(--salt-spacing-300)' }}
             />
           </FormField>
 
           {/* Create New Agents Section */}
           <div style={{ marginTop: 'var(--salt-spacing-300)' }}>
-            <h3 style={{ 
-              marginBottom: 'var(--salt-spacing-200)', 
-              fontSize: 'var(--salt-text-h4-fontSize)', 
+            <h3 style={{
+              marginBottom: 'var(--salt-spacing-200)',
+              fontSize: 'var(--salt-text-h4-fontSize)',
               fontWeight: 'var(--salt-text-fontWeight-strong)',
               color: 'var(--salt-content-primary-foreground)'
             }}>
@@ -114,25 +140,25 @@ const AgentSelectionDialog: React.FC<AgentSelectionDialogProps> = ({
                   style={{ cursor: 'pointer', width: '100%' }}
                   onClick={() => handleAgentSelect(agent.id)}
                 >
-                  <div style={{ 
-                    display: 'flex', 
-                    alignItems: 'center', 
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
                     gap: 'var(--salt-spacing-150)',
                     padding: 'var(--salt-spacing-200)'
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center' }}>{agent.icon}</div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ 
-                        fontWeight: 'var(--salt-text-fontWeight-strong)', 
+                      <div style={{
+                        fontWeight: 'var(--salt-text-fontWeight-strong)',
                         fontSize: 'var(--salt-text-fontSize)',
                         color: 'var(--salt-content-primary-foreground)'
                       }}>
                         {agent.name}
                       </div>
-                      <div style={{ 
-                        fontSize: 'var(--salt-text-fontSize-small)', 
-                        color: 'var(--salt-content-secondary-foreground)', 
-                        marginTop: 'var(--salt-spacing-50)' 
+                      <div style={{
+                        fontSize: 'var(--salt-text-fontSize-small)',
+                        color: 'var(--salt-content-secondary-foreground)',
+                        marginTop: 'var(--salt-spacing-50)'
                       }}>
                         {agent.description}
                       </div>
@@ -146,9 +172,9 @@ const AgentSelectionDialog: React.FC<AgentSelectionDialogProps> = ({
           {/* Connect to Existing Agents Section - Only show agent types */}
           {existingAgents.filter(agent => agent.type === 'agent' || agent.type === 'workflowAgent').length > 0 && (
             <div style={{ marginTop: 'var(--salt-spacing-400)' }}>
-              <h3 style={{ 
-                marginBottom: 'var(--salt-spacing-200)', 
-                fontSize: 'var(--salt-text-h4-fontSize)', 
+              <h3 style={{
+                marginBottom: 'var(--salt-spacing-200)',
+                fontSize: 'var(--salt-text-h4-fontSize)',
                 fontWeight: 'var(--salt-text-fontWeight-strong)',
                 color: 'var(--salt-content-primary-foreground)'
               }}>
@@ -161,32 +187,32 @@ const AgentSelectionDialog: React.FC<AgentSelectionDialogProps> = ({
                     style={{ cursor: 'pointer', width: '100%' }}
                     onClick={() => handleConnectAgent(agent.id)}
                   >
-                    <div style={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
+                    <div style={{
+                      display: 'flex',
+                      alignItems: 'center',
                       gap: 'var(--salt-spacing-150)',
                       padding: 'var(--salt-spacing-200)'
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center' }}>
-                        {agent.type === 'agent' ? 
-                          <SparkleSolidIcon size={1.5} style={{ color: '#3b82f6' }} /> : 
+                        {agent.type === 'agent' ?
+                          <SparkleSolidIcon size={1.5} style={{ color: '#3b82f6' }} /> :
                           <WorkflowIcon size={1.5} style={{ color: '#3b82f6' }} />
                         }
                       </div>
                       <div style={{ flex: 1 }}>
-                        <div style={{ 
-                          fontWeight: 'var(--salt-text-fontWeight-strong)', 
+                        <div style={{
+                          fontWeight: 'var(--salt-text-fontWeight-strong)',
                           fontSize: 'var(--salt-text-fontSize)',
                           color: 'var(--salt-content-primary-foreground)'
                         }}>
                           {agent.data.name || 'Unnamed Agent'}
                         </div>
-                        <div style={{ 
-                          fontSize: 'var(--salt-text-fontSize-small)', 
-                          color: 'var(--salt-content-secondary-foreground)', 
-                          marginTop: 'var(--salt-spacing-50)' 
+                        <div style={{
+                          fontSize: 'var(--salt-text-fontSize-small)',
+                          color: 'var(--salt-content-secondary-foreground)',
+                          marginTop: 'var(--salt-spacing-50)'
                         }}>
-                          {agent.data.description || 'No description'}
+                          {agent.type === 'agent' ? 'LLM Agent' : 'Workflow Agent'}
                         </div>
                       </div>
                     </div>
@@ -198,20 +224,27 @@ const AgentSelectionDialog: React.FC<AgentSelectionDialogProps> = ({
 
           {/* No Results */}
           {filteredAgentTypes.length === 0 && filteredExistingAgents.filter(agent => agent.type === 'agent' || agent.type === 'workflowAgent').length === 0 && searchTerm && (
-            <div style={{ 
-              textAlign: 'center', 
-              padding: 'var(--salt-spacing-400)', 
-              color: 'var(--salt-content-secondary-foreground)' 
+            <div style={{
+              textAlign: 'center',
+              padding: 'var(--salt-spacing-400)',
+              color: 'var(--salt-content-secondary-foreground)'
             }}>
               No agents found matching "{searchTerm}"
             </div>
           )}
         </div>
-
-        <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
-        </DialogActions>
       </DialogContent>
+
+      <DialogActions>
+        <Button
+          sentiment='neutral'
+          appearance='bordered'
+          onClick={onClose}
+          style={{ marginLeft: "auto" }}
+        >
+          Cancel
+        </Button>
+      </DialogActions>
     </Dialog>
   );
 };

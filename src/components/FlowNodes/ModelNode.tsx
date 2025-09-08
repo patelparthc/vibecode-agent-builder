@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Handle, Position, NodeProps } from 'reactflow';
-import { Card, Button, StackLayout, FlexLayout, H3, Text, FormField, Input, Dropdown, Option } from '@salt-ds/core';
+import { Card, Button, StackLayout, FlexLayout, H3, Text, FormField, Input, FormFieldLabel } from '@salt-ds/core';
 import { DatabaseIcon, ChevronDownIcon, ChevronUpIcon } from '@salt-ds/icons';
 import { ModelNodeData } from '../../types/flow';
 import { useFlowStore } from '../../store/flowStore';
@@ -51,54 +51,40 @@ const ModelNode: React.FC<NodeProps<ModelNodeData>> = ({ data, selected, id }) =
     setFormData(newData);
     updateNode(id, newData);
   };
-  
+
   // Safety check
   if (!data) {
     console.error('ModelNode: No data provided');
     return <div>Error: No data</div>;
   }
 
-  const getProviderColor = () => {
-    switch (data.provider) {
-      case 'openai':
-        return '#00a67e';
-      case 'anthropic':
-        return '#d97706';
-      case 'local':
-        return '#7c3aed';
-      case 'huggingface':
-        return '#ff6b35';
-      default:
-        return '#6b7280';
-    }
-  };
-
   const getProviderIcon = () => {
     return <DatabaseIcon size={1} style={{ color: '#10b981' }} />;
   };
 
   return (
-    <StackLayout style={{ 
-      width: isExpanded ? '250px' : '180px', 
+    <StackLayout style={{
+      width: isExpanded ? '250px' : '180px',
       position: 'relative',
       transition: 'width 0.3s ease-in-out'
     }} align="center">
-      <Card 
-        accent={isExpanded ? 'top' : 'left'} 
+      <Card
+        accent={isExpanded ? 'top' : 'left'}
         hoverable
         className={`model-node ${selected ? 'selected' : ''}`}
         style={{
-          border: selected ? '2px solid #10b981' : '1px solid var(--salt-separable-secondary-borderColor)',
+          border: selected ? '0.5px solid #10b981' : '1px solid var(--salt-separable-secondary-borderColor)',
           borderRadius: '3px',
           transition: 'all 0.3s ease-in-out',
           width: '100%',
           zIndex: 1,
           overflow: 'visible',
+          '--saltCard-accent-color': "#10b981",
           '--salt-accent-primary-background': '#10b981',
           '--salt-accent-primary-borderColor': '#10b981'
         } as React.CSSProperties}
       >
-        
+
         <StackLayout gap={2} align="start" style={{ padding: '4px' }}>
           <FlexLayout justify="space-between" align="center" style={{ width: '100%', minHeight: '36px' }}>
             <FlexLayout align="center" gap={2} style={{ flex: 1 }}>
@@ -107,9 +93,9 @@ const ModelNode: React.FC<NodeProps<ModelNodeData>> = ({ data, selected, id }) =
                 <H3 style={{ margin: 0, color: 'var(--salt-content-primary-foreground)', lineHeight: 1.1 }}>
                   {data.name || 'Unnamed Model'}
                 </H3>
-                <Text style={{ 
-                  fontSize: '11px', 
-                  color: 'var(--salt-accent-primary-foreground)', 
+                <Text style={{
+                  fontSize: '11px',
+                  color: 'var(--salt-accent-primary-foreground)',
                   textTransform: 'capitalize',
                   fontWeight: 'var(--salt-text-fontWeight-strong)',
                   lineHeight: 1.1
@@ -130,137 +116,122 @@ const ModelNode: React.FC<NodeProps<ModelNodeData>> = ({ data, selected, id }) =
             </Button>
           </FlexLayout>
 
-      <div style={{ fontSize: '11px', color: '#6b7280' }}>
-        <div>Version: {data.version || 'Unknown'}</div>
-        {!isExpanded && data.config?.temperature !== undefined && (
-          <div>Temp: {data.config.temperature}</div>
-        )}
-        {!isExpanded && data.config?.maxTokens && (
-          <div>Max Tokens: {data.config.maxTokens}</div>
-        )}
-      </div>
+          <div style={{ fontSize: '11px', color: '#6b7280' }}>
+            <div>Version: {data.version || 'Unknown'}</div>
+            {!isExpanded && data.config?.temperature !== undefined && (
+              <div>Temp: {data.config.temperature}</div>
+            )}
+            {!isExpanded && data.config?.maxTokens && (
+              <div>Max Tokens: {data.config.maxTokens}</div>
+            )}
+          </div>
 
-      {isExpanded && (
-        <div style={{
-          marginTop: '12px',
-          paddingTop: '12px',
-          borderTop: '1px solid #e5e7eb',
-          fontSize: '11px',
-          animation: 'fadeInSlideDown 0.3s ease-in-out',
-          transformOrigin: 'top'
-        }}>
-          <div style={{ marginBottom: '4px' }}>
-            <Text style={{ marginBottom: '4px', fontWeight: 'var(--salt-text-fontWeight-strong)', color: 'var(--salt-content-primary-foreground)' }}>Basic Info:</Text>
-            <div style={{ display: 'grid', gap: '4px' }}>
-              <FormField label="Name">
-                <Input
-                  value={formData.name || ''}
-                  onChange={(e) => handleInputChange('name', e.target.value)}
-                  style={{
-                    fontSize: '10px',
-                    backgroundColor: 'var(--salt-container-primary-background)',
-                    color: 'var(--salt-content-primary-foreground)',
-                    width: '100%'
-                  }}
-                />
-              </FormField>
-              <FormField label="Provider">
-                <Input
-                  value={formData.provider || 'openai'}
-                  onChange={(e) => handleInputChange('provider', e.target.value)}
-                  style={{
-                    fontSize: '10px',
-                    backgroundColor: 'var(--salt-container-primary-background)',
-                    color: 'var(--salt-content-primary-foreground)',
-                    width: '100%'
-                  }}
-                  placeholder="e.g., openai, anthropic, local, huggingface"
-                />
-              </FormField>
-              <FormField label="Model Version">
-                <Input
-                  value={formData.version || ''}
-                  onChange={(e) => handleInputChange('version', e.target.value)}
-                  style={{
-                    fontSize: '10px',
-                    backgroundColor: 'var(--salt-container-primary-background)',
-                    color: 'var(--salt-content-primary-foreground)',
-                    width: '100%'
-                  }}
-                />
-              </FormField>
+          {isExpanded && (
+            <div style={{
+              marginTop: '12px',
+              paddingTop: '12px',
+              width: '100%',
+              borderTop: '1px solid #e5e7eb',
+              fontSize: '10px',
+              animation: 'fadeInSlideDown 0.3s ease-in-out',
+              transformOrigin: 'top'
+            }}>
+              <StackLayout gap={2} align="start" style={{ width: '100%' }}>
+                {/* <Text style={{ marginBottom: '4px', fontWeight: 'var(--salt-text-fontWeight-strong)', color: 'var(--salt-content-primary-foreground)' }}>Basic Info:</Text>
+
+                <FormField>
+                  <FormFieldLabel>Name:</FormFieldLabel>
+                  <FormField>
+                    <Input
+                      variant='secondary'
+                      value={formData.name || ''}
+                      onChange={(e) => handleInputChange('name', (e.target as HTMLInputElement).value)}
+                    />
+                  </FormField>
+                </FormField>
+
+                <FormField>
+                  <FormFieldLabel>Provider:</FormFieldLabel>
+                  <FormField>
+                    <Input
+                      variant='secondary'
+                      value={formData.provider || 'openai'}
+                      onChange={(e) => handleInputChange('provider', (e.target as HTMLInputElement).value)}
+                      placeholder="e.g., openai, anthropic, local, huggingface"
+                    />
+                  </FormField>
+                </FormField>
+
+                <FormField>
+                  <FormFieldLabel>Model Version:</FormFieldLabel>
+                  <FormField>
+                    <Input
+                      variant='secondary'
+                      value={formData.version || ''}
+                      onChange={(e) => handleInputChange('version', (e.target as HTMLInputElement).value)}
+                    />
+                  </FormField>
+                </FormField> */}
+
+                <Text style={{ marginTop: '4px', marginBottom: '4px', fontWeight: 'var(--salt-text-fontWeight-strong)', color: 'var(--salt-content-primary-foreground)' }}>LLM Configuration:</Text>
+
+                <FormField>
+                  <FormFieldLabel>Temperature:</FormFieldLabel>
+                  <FormField>
+                    <Input
+                      variant='secondary'
+                      value={formData.config?.temperature?.toString() || '0.7'}
+                      onChange={(e) => handleConfigChange('temperature', parseFloat((e.target as HTMLInputElement).value))}
+                      placeholder="0.0 - 2.0"
+                    />
+                  </FormField>
+                </FormField>
+
+                <FormField>
+                  <FormFieldLabel>Max Tokens:</FormFieldLabel>
+                  <FormField>
+                    <Input
+                      variant='secondary'
+                      value={formData.config?.maxTokens?.toString() || '1000'}
+                      onChange={(e) => handleConfigChange('maxTokens', parseInt((e.target as HTMLInputElement).value))}
+                      placeholder="Max response tokens"
+                    />
+                  </FormField>
+                </FormField>
+
+                {/* <FormField>
+                  <FormFieldLabel>System Prompt:</FormFieldLabel>
+                  <FormField>
+                    <Input
+                      variant='secondary'
+                      value={formData.config?.systemPrompt || ''}
+                      onChange={(e) => handleConfigChange('systemPrompt', (e.target as HTMLInputElement).value)}
+                      placeholder="Enter system prompt..."
+                    />
+                  </FormField>
+                </FormField> */}
+
+                <FormField>
+                  <FormFieldLabel>Provider Configuration:</FormFieldLabel>
+                  <FormField>
+                    <Input
+                      variant='secondary'
+                      value={`${formData.provider || 'openai'} - v${formData.version || '1.0'}`}
+                      disabled
+                    />
+                  </FormField>
+                </FormField>
+              </StackLayout>
             </div>
-          </div>
-
-          <Text style={{ marginBottom: '4px', fontWeight: 'var(--salt-text-fontWeight-strong)', color: 'var(--salt-content-primary-foreground)' }}>LLM Configuration:</Text>
-          <div style={{ display: 'grid', gap: '4px' }}>
-            <FormField label="Temperature">
-              <Input
-                type="number"
-                step={0.1}
-                min={0}
-                max={2}
-                value={formData.config?.temperature || 0.7}
-                onChange={(e) => handleConfigChange('temperature', parseFloat(e.target.value))}
-                style={{
-                  fontSize: '10px',
-                  backgroundColor: 'var(--salt-container-primary-background)',
-                  color: 'var(--salt-content-primary-foreground)',
-                  width: '100%'
-                }}
-              />
-            </FormField>
-            <FormField label="Max Tokens">
-              <Input
-                type="number"
-                value={formData.config?.maxTokens || 1000}
-                onChange={(e) => handleConfigChange('maxTokens', parseInt(e.target.value))}
-                style={{
-                  fontSize: '10px',
-                  backgroundColor: 'var(--salt-container-primary-background)',
-                  color: 'var(--salt-content-primary-foreground)',
-                  width: '100%'
-                }}
-              />
-            </FormField>
-            <FormField label="System Prompt">
-              <Input
-                multiline
-                rows={4}
-                value={formData.config?.systemPrompt || ''}
-                onChange={(e) => handleConfigChange('systemPrompt', e.target.value)}
-                placeholder="Enter system prompt..."
-                style={{
-                  fontSize: '10px',
-                  backgroundColor: 'var(--salt-container-primary-background)',
-                  color: 'var(--salt-content-primary-foreground)',
-                  width: '100%'
-                }}
-              />
-            </FormField>
-            <FormField label="Provider Configuration">
-              <Input
-                value={`${formData.provider || 'openai'} - v${formData.version || '1.0'}`}
-                disabled
-                style={{
-                  fontSize: '10px',
-                  backgroundColor: 'var(--salt-container-tertiary-background)',
-                  color: 'var(--salt-content-secondary-foreground)',
-                  width: '100%'
-                }}
-              />
-            </FormField>
-          </div>
-        </div>
-      )}
+          )}
 
         </StackLayout>
       </Card>
-      
-      <Handle 
-        type="source" 
+
+      <Handle
+        type="source"
         position={Position.Right}
-        style={{ 
+        style={{
           position: 'absolute',
           right: '-6px',
           top: '50%',

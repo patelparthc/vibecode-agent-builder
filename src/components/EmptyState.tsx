@@ -21,17 +21,17 @@ const EmptyState: React.FC<EmptyStateProps> = ({ onAddAgent }) => {
       <div style={{
         marginBottom: '24px',
       }}>
-        <h2 style={{ 
-          fontSize: '24px', 
-          color: '#374151', 
+        <h2 style={{
+          fontSize: '24px',
+          color: '#374151',
           margin: '0 0 8px 0',
           fontWeight: '600'
         }}>
           Start Building Your Agentic System
         </h2>
-        <p style={{ 
-          fontSize: '16px', 
-          color: '#6b7280', 
+        <p style={{
+          fontSize: '16px',
+          color: '#6b7280',
           margin: 0,
           maxWidth: '400px'
         }}>
@@ -81,15 +81,16 @@ const EmptyState: React.FC<EmptyStateProps> = ({ onAddAgent }) => {
           Add Agent
         </div>
 
-        
+
         <AgentSelectionDialog
+
           open={showDialog}
           onClose={() => setShowDialog(false)}
           onAddAgent={(agentType) => {
             onAddAgent(agentType);
             setShowDialog(false);
           }}
-          onConnectAgent={() => {}} // Not used in empty state
+          onConnectAgent={() => { }} // Not used in empty state
           currentNodeId="" // Not used in empty state
         />
       </div>
